@@ -1,0 +1,390 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine("=== Задание 1: Проверка возрастающей последовательности ===");
+        int[] arr1 = { 1, 2, 3, 4, 5 };
+        int[] arr2 = { 1, 3, 2, 4, 5 };
+        Console.WriteLine($"Массив {ArrayToString(arr1)}: {IsIncreasingSequence(arr1)}");
+        Console.WriteLine($"Массив {ArrayToString(arr2)}: {IsIncreasingSequence(arr2)}");
+        
+        Console.WriteLine("\n=== Задание 2: Наибольшая возрастающая непрерывная подпоследовательность ===");
+        int[] arr3 = { 1, 2, 3, 1, 2, 3, 4, 1, 2 };
+        var result2 = FindMaxIncreasingSubsequence(arr3);
+        Console.WriteLine($"Массив: {ArrayToString(arr3)}");
+        Console.WriteLine($"Максимальная возрастающая подпоследовательность: {ArrayToString(result2.Item1)}");
+        Console.WriteLine($"Длина: {result2.Item2}, Начинается с индекса: {result2.Item3}");
+        
+        Console.WriteLine("\n=== Задание 3: Наибольшая симметричная непрерывная подпоследовательность ===");
+        int[] arr4 = { 1, 2, 3, 2, 1, 5, 6, 5 };
+        var result3 = FindMaxSymmetricSubsequence(arr4);
+        Console.WriteLine($"Массив: {ArrayToString(arr4)}");
+        Console.WriteLine($"Максимальная симметричная подпоследовательность: {ArrayToString(result3)}");
+        
+        Console.WriteLine("\n=== Задание 4: Наибольшая возрастающая подпоследовательность (НЕ непрерывная) ===");
+        int[] arr5 = { 10, 22, 9, 33, 21, 50, 41, 60, 80 };
+        var result4 = FindLIS(arr5);
+        Console.WriteLine($"Массив: {ArrayToString(arr5)}");
+        Console.WriteLine($"LIS: {ArrayToString(result4)}");
+        Console.WriteLine($"Длина LIS: {result4.Length}");
+        
+        Console.WriteLine("\n=== Задание 5: Количество уникальных элементов (встречающихся 1 раз) ===");
+        int[] arr6 = { 1, 2, 3, 2, 4, 1, 5, 6, 5, 7 };
+        int uniqueCount = CountUniqueElements(arr6);
+        Console.WriteLine($"Массив: {ArrayToString(arr6)}");
+        Console.WriteLine($"Количество уникальных элементов: {uniqueCount}");
+        
+        Console.WriteLine("\n=== Задание 6: Наиболее часто встречающийся элемент ===");
+        int[] arr7 = { 1, 3, 2, 3, 4, 3, 2, 2, 2, 5 };
+        var result6 = FindMostFrequentElement(arr7);
+        Console.WriteLine($"Массив: {ArrayToString(arr7)}");
+        Console.WriteLine($"Наиболее частый элемент: {result6.Item1}, встречается {result6.Item2} раз(а)");
+        
+        Console.WriteLine("\n=== Задание 7: Количество различных элементов ===");
+        int[] arr8 = { 1, 2, 3, 2, 1, 4, 5, 4 };
+        int distinctCount = CountDistinctElements(arr8);
+        Console.WriteLine($"Массив: {ArrayToString(arr8)}");
+        Console.WriteLine($"Количество различных элементов: {distinctCount}");
+        
+        Console.WriteLine("\n=== Задание 8: 4 лучших спортсмена ===");
+        double[] times = { 10.5, 9.8, 11.2, 10.1, 10.9, 9.9, 10.7, 11.0 };
+        var bestAthletes = SelectBestAthletes(times, 4);
+        Console.WriteLine($"Времена: {ArrayToString(times)}");
+        Console.WriteLine($"4 лучших спортсмена: {ArrayToString(bestAthletes)}");
+        
+        Console.WriteLine("\n=== Задание 9: Количество общих элементов в двух массивах ===");
+        int[] arr9a = { 1, 2, 3, 4, 5 };
+        int[] arr9b = { 3, 4, 5, 6, 7 };
+        int commonCount = CountCommonElements(arr9a, arr9b);
+        Console.WriteLine($"Массив 1: {ArrayToString(arr9a)}");
+        Console.WriteLine($"Массив 2: {ArrayToString(arr9b)}");
+        Console.WriteLine($"Количество общих элементов: {commonCount}");
+        
+        Console.WriteLine("\n=== Задание 10: Проверка, является ли массив множеством ===");
+        int[] arr10a = { 1, 2, 3, 4, 5 };
+        int[] arr10b = { 1, 2, 3, 2, 4 };
+        Console.WriteLine($"Массив {ArrayToString(arr10a)}: {IsSet(arr10a)}");
+        Console.WriteLine($"Массив {ArrayToString(arr10b)}: {IsSet(arr10b)}");
+        
+        Console.WriteLine("\n=== Задание 11: Проверка равенства множеств ===");
+        int[] arr11a = { 1, 2, 3, 4 };
+        int[] arr11b = { 4, 3, 2, 1 };
+        int[] arr11c = { 1, 2, 3, 5 };
+        Console.WriteLine($"Множество 1: {ArrayToString(arr11a)}");
+        Console.WriteLine($"Множество 2: {ArrayToString(arr11b)}");
+        Console.WriteLine($"Равны? {AreSetsEqual(arr11a, arr11b)}");
+        Console.WriteLine($"\nМножество 1: {ArrayToString(arr11a)}");
+        Console.WriteLine($"Множество 3: {ArrayToString(arr11c)}");
+        Console.WriteLine($"Равны? {AreSetsEqual(arr11a, arr11c)}");
+    }
+    
+    // Вспомогательный метод для красивого вывода массива
+    static string ArrayToString<T>(T[] array)
+    {
+        return "[" + string.Join(", ", array) + "]";
+    }
+    
+    // Задание 1: Проверка возрастающей последовательности
+    static bool IsIncreasingSequence(int[] arr)
+    {
+        if (arr == null || arr.Length <= 1) return true;
+        
+        for (int i = 1; i < arr.Length; i++)
+        {
+            if (arr[i] <= arr[i - 1])
+                return false;
+        }
+        
+        return true;
+    }
+    
+    // Задание 2: Наибольшая возрастающая непрерывная подпоследовательность
+    static (int[], int, int) FindMaxIncreasingSubsequence(int[] arr)
+    {
+        if (arr == null || arr.Length == 0)
+            return (new int[0], 0, 0);
+        
+        int maxLength = 1;
+        int currentLength = 1;
+        int startIndex = 0;
+        int maxStartIndex = 0;
+        
+        for (int i = 1; i < arr.Length; i++)
+        {
+            if (arr[i] > arr[i - 1])
+            {
+                currentLength++;
+            }
+            else
+            {
+                if (currentLength > maxLength)
+                {
+                    maxLength = currentLength;
+                    maxStartIndex = startIndex;
+                }
+                currentLength = 1;
+                startIndex = i;
+            }
+        }
+        
+        // Проверяем последнюю последовательность
+        if (currentLength > maxLength)
+        {
+            maxLength = currentLength;
+            maxStartIndex = startIndex;
+        }
+        
+        // Извлекаем подпоследовательность
+        int[] subsequence = new int[maxLength];
+        Array.Copy(arr, maxStartIndex, subsequence, 0, maxLength);
+        
+        return (subsequence, maxLength, maxStartIndex);
+    }
+    
+    // Задание 3: Наибольшая симметричная непрерывная подпоследовательность
+    static int[] FindMaxSymmetricSubsequence(int[] arr)
+    {
+        if (arr == null || arr.Length == 0)
+            return new int[0];
+        
+        int n = arr.Length;
+        int maxLength = 1;
+        int startIndex = 0;
+        
+        // Проверяем все возможные подпоследовательности
+        for (int i = 0; i < n; i++)
+        {
+            // Проверяем подпоследовательности нечетной длины
+            for (int j = 0; i - j >= 0 && i + j < n; j++)
+            {
+                if (arr[i - j] != arr[i + j])
+                    break;
+                    
+                int length = 2 * j + 1;
+                if (length > maxLength)
+                {
+                    maxLength = length;
+                    startIndex = i - j;
+                }
+            }
+            
+            // Проверяем подпоследовательности четной длины
+            for (int j = 0; i - j >= 0 && i + j + 1 < n; j++)
+            {
+                if (arr[i - j] != arr[i + j + 1])
+                    break;
+                    
+                int length = 2 * j + 2;
+                if (length > maxLength)
+                {
+                    maxLength = length;
+                    startIndex = i - j;
+                }
+            }
+        }
+        
+        // Извлекаем подпоследовательность
+        int[] result = new int[maxLength];
+        Array.Copy(arr, startIndex, result, 0, maxLength);
+        return result;
+    }
+    
+    // Задание 4: Наибольшая возрастающая подпоследовательность (НЕ непрерывная) - LIS
+    static int[] FindLIS(int[] arr)
+    {
+        if (arr == null || arr.Length == 0)
+            return new int[0];
+        
+        int n = arr.Length;
+        int[] dp = new int[n]; // Длина LIS, заканчивающейся в i
+        int[] prev = new int[n]; // Индекс предыдущего элемента
+        
+        for (int i = 0; i < n; i++)
+        {
+            dp[i] = 1;
+            prev[i] = -1;
+            
+            for (int j = 0; j < i; j++)
+            {
+                if (arr[j] < arr[i] && dp[j] + 1 > dp[i])
+                {
+                    dp[i] = dp[j] + 1;
+                    prev[i] = j;
+                }
+            }
+        }
+        
+        // Находим максимальную длину и индекс конца LIS
+        int maxLength = 0;
+        int endIndex = 0;
+        
+        for (int i = 0; i < n; i++)
+        {
+            if (dp[i] > maxLength)
+            {
+                maxLength = dp[i];
+                endIndex = i;
+            }
+        }
+        
+        // Восстанавливаем LIS
+        int[] lis = new int[maxLength];
+        int current = endIndex;
+        
+        for (int i = maxLength - 1; i >= 0; i--)
+        {
+            lis[i] = arr[current];
+            current = prev[current];
+        }
+        
+        return lis;
+    }
+    
+    // Задание 5: Количество элементов, встречающихся ровно 1 раз
+    static int CountUniqueElements(int[] arr)
+    {
+        if (arr == null || arr.Length == 0)
+            return 0;
+        
+        Dictionary<int, int> frequency = new Dictionary<int, int>();
+        
+        foreach (int num in arr)
+        {
+            if (frequency.ContainsKey(num))
+                frequency[num]++;
+            else
+                frequency[num] = 1;
+        }
+        
+        int count = 0;
+        foreach (var kvp in frequency)
+        {
+            if (kvp.Value == 1)
+                count++;
+        }
+        
+        return count;
+    }
+    
+    // Задание 6: Элемент, встречающийся максимальное число раз
+    static (int, int) FindMostFrequentElement(int[] arr)
+    {
+        if (arr == null || arr.Length == 0)
+            throw new ArgumentException("Массив не должен быть пустым");
+        
+        Dictionary<int, int> frequency = new Dictionary<int, int>();
+        
+        foreach (int num in arr)
+        {
+            if (frequency.ContainsKey(num))
+                frequency[num]++;
+            else
+                frequency[num] = 1;
+        }
+        
+        int maxElement = arr[0];
+        int maxCount = 1;
+        
+        foreach (var kvp in frequency)
+        {
+            if (kvp.Value > maxCount || (kvp.Value == maxCount && kvp.Key < maxElement))
+            {
+                maxElement = kvp.Key;
+                maxCount = kvp.Value;
+            }
+        }
+        
+        return (maxElement, maxCount);
+    }
+    
+    // Задание 7: Количество различных элементов
+    static int CountDistinctElements(int[] arr)
+    {
+        if (arr == null) return 0;
+        
+        // Простой способ с использованием HashSet
+        HashSet<int> distinctSet = new HashSet<int>(arr);
+        return distinctSet.Count;
+        
+        // Альтернатива без HashSet:
+        // if (arr.Length == 0) return 0;
+        // Array.Sort(arr);
+        // int count = 1;
+        // for (int i = 1; i < arr.Length; i++)
+        // {
+        //     if (arr[i] != arr[i-1]) count++;
+        // }
+        // return count;
+    }
+    
+    // Задание 8: 4 лучших спортсмена (с наименьшим временем)
+    static double[] SelectBestAthletes(double[] times, int count)
+    {
+        if (times == null || times.Length < count)
+            throw new ArgumentException($"В массиве должно быть хотя бы {count} элементов");
+        
+        // Создаем копию, чтобы не менять исходный массив
+        double[] sortedTimes = (double[])times.Clone();
+        Array.Sort(sortedTimes);
+        
+        // Берем первые count элементов
+        double[] bestTimes = new double[count];
+        Array.Copy(sortedTimes, bestTimes, count);
+        
+        return bestTimes;
+    }
+    
+    // Задание 9: Количество общих элементов в двух массивах
+    static int CountCommonElements(int[] arr1, int[] arr2)
+    {
+        if (arr1 == null || arr2 == null)
+            return 0;
+        
+        // Используем HashSet для эффективного поиска
+        HashSet<int> set2 = new HashSet<int>(arr2);
+        int count = 0;
+        
+        foreach (int num in arr1)
+        {
+            if (set2.Contains(num))
+                count++;
+        }
+        
+        return count;
+    }
+    
+    // Задание 10: Проверка, является ли массив множеством (все элементы уникальны)
+    static bool IsSet(int[] arr)
+    {
+        if (arr == null) return true;
+        
+        HashSet<int> seen = new HashSet<int>();
+        
+        foreach (int num in arr)
+        {
+            if (seen.Contains(num))
+                return false;
+            seen.Add(num);
+        }
+        
+        return true;
+    }
+    
+    // Задание 11: Проверка равенства множеств
+    static bool AreSetsEqual(int[] arr1, int[] arr2)
+    {
+        if (arr1 == null && arr2 == null) return true;
+        if (arr1 == null || arr2 == null) return false;
+        
+        // Преобразуем в множества
+        HashSet<int> set1 = new HashSet<int>(arr1);
+        HashSet<int> set2 = new HashSet<int>(arr2);
+        
+        // Проверяем равенство множеств
+        return set1.SetEquals(set2);
+    }
+}
